@@ -75,6 +75,8 @@ body.dash-mode .public{display:none}
 <div class="field"><label for="studentEmail">E-POSTA</label><input id="studentEmail" type="email" placeholder="E-posta adresin" autocomplete="email"></div>
 <div class="field"><label for="studentPassword">ŞİFRE</label><input id="studentPassword" type="password" placeholder="En az 8 karakter" autocomplete="current-password"></div>
 <button class="submit" id="authButton" onclick="authenticate()">GİRİŞ YAP / HESAP OLUŞTUR →</button>
+<p style="text-align:center;margin:12px 0 0"><button type="button" onclick="sendPasswordReset()" style="border:0;background:none;color:#a91520;font-size:12px;font-weight:800;text-decoration:underline">Şifremi unuttum</button></p>
+<div id="passwordResetPanel" style="display:none;margin-top:18px;padding:15px;background:#f5f7fa;border:1px solid #e2e7ef;border-radius:6px"><b style="font-size:13px">Yeni şifre belirle</b><div class="field" style="margin-top:12px"><label>YENİ ŞİFRE</label><input id="newPassword" type="password" minlength="8" placeholder="En az 8 karakter"></div><button class="submit" onclick="saveNewPassword()">YENİ ŞİFREYİ KAYDET</button></div>
 <p class="demo-note">Hesap oluştururken ad, sınıf ve rol talebin profil kaydına eklenir. Yeni hesaplar yönetici onayına kadar beklemede kalır. E-posta doğrulaması istenebilir.</p>
 <p id="authMessage" aria-live="polite" style="font-size:12px;color:#a91520;line-height:1.6"></p>
 </div></div></div>
@@ -90,6 +92,24 @@ document.querySelectorAll('.role').forEach(btn=>btn.addEventListener('click',()=
 document.querySelectorAll('.dash-tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.dash-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.dash-panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.dash).classList.add('active')}));
 function openLogin(){document.getElementById('loginOverlay').classList.add('show')}
 function closeLogin(){document.getElementById('loginOverlay').classList.remove('show')}
+async function sendPasswordReset(){
+ const email=document.getElementById('studentEmail').value.trim().toLowerCase();
+ const msg=document.getElementById('authMessage');
+ if(!email){msg.textContent='Önce e-posta adresini yaz, sonra Şifremi unuttum’a bas.';return}
+ msg.textContent='Şifre sıfırlama bağlantısı gönderiliyor...';
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ msg.textContent=error?'Bağlantı gönderilemedi: '+error.message:'E-posta adresine şifre yenileme bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.';
+}
+async function saveNewPassword(){
+ const password=document.getElementById('newPassword').value;
+ const msg=document.getElementById('authMessage');
+ if(password.length<8){msg.textContent='Yeni şifre en az 8 karakter olmalı.';return}
+ const {error}=await supabaseClient.auth.updateUser({password});
+ if(error){msg.textContent='Şifre güncellenemedi: '+error.message;return}
+ msg.textContent='Şifren güncellendi. Şimdi giriş yapabilirsin.';
+ document.getElementById('passwordResetPanel').style.display='none';
+ await supabaseClient.auth.signOut();
+}
 async function authenticate(){
  const email=document.getElementById('studentEmail').value.trim().toLowerCase();
  const password=document.getElementById('studentPassword').value;
@@ -166,6 +186,20 @@ async function logout(){await supabaseClient.auth.signOut();currentProfile=null;
 function showPublic(){document.getElementById('dashboard').classList.remove('show');document.body.classList.remove('dash-mode');window.scrollTo(0,0)}
 async function sendSuggestion(){let t=document.getElementById('suggestionText').value.trim(),title=document.getElementById('suggestionTitle').value.trim(),r=document.getElementById('suggestionResult');if(!t||!title){r.textContent='Başlık ve öneri metni zorunludur.';return}if(!window.portalUser){r.textContent='Önce giriş yapmalısın.';return}const {error}=await supabaseClient.from('suggestions').insert({user_id:window.portalUser.id,title,content:t});r.textContent=error?'Gönderilemedi: '+error.message:'Önerin başarıyla meclise iletildi.';if(!error){document.getElementById('suggestionTitle').value='';document.getElementById('suggestionText').value=''}}
 document.getElementById('loginOverlay').addEventListener('click',e=>{if(e.target.id==='loginOverlay')closeLogin()});
-supabaseClient.auth.getSession().then(async ({data})=>{if(data.session)try{await loadPortal(data.session.user)}catch(e){console.error(e)}});
+supabaseClient.auth.onAuthStateChange(async (event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  openLogin();
+  document.getElementById('passwordResetPanel').style.display='block';
+  document.getElementById('authMessage').textContent='E-posta bağlantısı doğrulandı. Şimdi yeni şifreni belirle.';
+  return;
+ }
+ if(event==='SIGNED_IN'&&session&&!location.hash.includes('type=recovery')){
+  try{await loadPortal(session.user)}catch(e){document.getElementById('authMessage').textContent='Profil yüklenemedi: '+e.message}
+ }
+});
+supabaseClient.auth.getSession().then(async ({data})=>{
+ if(location.hash.includes('type=recovery')){openLogin();document.getElementById('passwordResetPanel').style.display='block';document.getElementById('authMessage').textContent='Yeni şifreni belirle.'}
+ else if(data.session)try{await loadPortal(data.session.user)}catch(e){console.error(e)}
+});
 </script>
 </body></html>
