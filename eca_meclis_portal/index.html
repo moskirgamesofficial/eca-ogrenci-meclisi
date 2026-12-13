@@ -59,28 +59,89 @@ body.dash-mode .public{display:none}
 <div class="dash-panel active" id="overview"><div class="dash-cards"><div class="dash-card"><small>AKTİF ROLÜN</small><strong id="roleCard">Temsilci</strong><p>Portalda seçtiğin görev alanı.</p></div><div class="dash-card"><small>GÖREV TAKİBİ</small><strong>—</strong><p>Görevler, okul yönetimi tarafından tanımlandığında burada görünür.</p></div><div class="dash-card"><small>DUYURULAR</small><strong>Güncel</strong><p>Meclis duyurularını ilgili sekmeden takip edebilirsin.</p></div></div><div class="simple-panel" style="margin-top:16px"><h3>Öğrenci Meclisi Portalına Hoş Geldin</h3><p>Bu alan seçtiğin role göre kişisel çalışma alanı olarak tasarlanmıştır. Görevler, duyurular ve öneri alanları demo sürümünde örnek içeriklerle gösterilir.</p></div></div>
 <div class="dash-panel" id="tasks"><div class="simple-panel"><h3>Görevlerim</h3><p>Şu anda hesabına atanmış bir görev bulunmuyor. Gerçek görev atama özelliği yönetici paneli ve veritabanı bağlantısı gerektirir.</p></div></div>
 <div class="dash-panel" id="announcements"><div class="simple-panel"><h3>Meclis Duyuruları</h3><p><b>Bilgilendirme:</b> Toplantı ve etkinlik duyuruları bu bölümde yayınlanacaktır.</p><p><b>Öneri çağrısı:</b> Okul yaşamına dair fikirlerini “Öneri Gönder” sekmesinden iletebilirsin.</p></div></div>
-<div class="dash-panel" id="suggestion"><div class="simple-panel"><h3>Öneri / Görüş Gönder</h3><p>Bu demo sürümünde gönderim tarayıcı içinde örnek olarak gösterilir; kayıtlı bir sunucuya iletilmez.</p><textarea id="suggestionText" placeholder="Önerini veya görüşünü buraya yaz..."></textarea><button class="primary" onclick="sendSuggestion()">ÖNERİYİ GÖSTER</button><p id="suggestionResult" aria-live="polite"></p></div></div>
+<div class="dash-panel" id="suggestion"><div class="simple-panel"><h3>Öneri / Görüş Gönder</h3><p>Önerin hesabınla ilişkilendirilerek meclis yönetimine iletilir.</p><input id="suggestionTitle" placeholder="Öneri başlığı" style="width:100%;padding:12px;border:1px solid #dfe4ec;border-radius:5px;margin:8px 0"><textarea id="suggestionText" placeholder="Önerini veya görüşünü buraya yaz..."></textarea><button class="primary" onclick="sendSuggestion()">ÖNERİYİ GÖNDER</button><p id="suggestionResult" aria-live="polite"></p></div></div>
 <div class="dash-panel" id="profile"><div class="simple-panel"><h3>Profil Bilgilerim</h3><p id="profileText">Kullanıcı bilgileri</p><p>Güvenlik notu: Bu prototipte giriş, gerçek kimlik doğrulaması değildir. Şifre veya hassas kişisel bilgi girmeyin.</p></div></div>
 </div></div>
 <div class="overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal"><div class="modal-head"><button class="close" onclick="closeLogin()" aria-label="Kapat">×</button><img src="assets/okul-logo.webp" alt="Okul logosu"><small>E.C.A. ELGİNKAN ANADOLU LİSESİ</small><h2 id="loginTitle">Öğrenci Portalı</h2><p>Rolünü seç, öğrenci çalışma alanına geç.</p></div><div class="modal-body">
 <div class="field"><label>GİRİŞ TÜRÜNÜ SEÇ</label><div class="roles"><button class="role selected" data-role="Sınıf Temsilcisi"><span>♙</span>Sınıf<br>Temsilcisi</button><button class="role" data-role="Onur Kurulu Üyesi"><span>✦</span>Onur Kurulu<br>Üyesi</button><button class="role" data-role="Sınıf Başkanı"><span>♛</span>Sınıf<br>Başkanı</button></div></div>
-<div class="field"><label for="studentName">AD SOYAD</label><input id="studentName" placeholder="Adını ve soyadını yaz" autocomplete="name"></div>
-<div class="field"><label for="studentClass">SINIF</label><select id="studentClass"><option value="">Sınıfını seç</option><option>9. Sınıf</option><option>10. Sınıf</option><option>11. Sınıf</option><option>12. Sınıf</option></select></div>
-<div class="field"><label for="studentCode">OKUL / TEMSİLCİ KODU (DEMO)</label><input id="studentCode" placeholder="Demo için boş bırakabilirsin"></div>
-<button class="submit" onclick="enterPortal()">PORTALA DEVAM ET →</button>
-<p class="demo-note">Demo girişidir: Gerçek hesap, şifre doğrulaması veya öğrenci veritabanı bağlı değildir. Gerçek kullanım için okul tarafından onaylı hesap sistemi kurulmalıdır.</p>
+<div class="field"><label for="studentName">AD SOYAD (KAYIT İÇİN)</label><input id="studentName" placeholder="Adını ve soyadını yaz" autocomplete="name"></div>
+<div class="field"><label for="studentClass">SINIF (KAYIT İÇİN)</label><select id="studentClass"><option value="">Sınıfını seç</option><option>9. Sınıf</option><option>10. Sınıf</option><option>11. Sınıf</option><option>12. Sınıf</option></select></div>
+<div class="field"><label for="studentEmail">E-POSTA</label><input id="studentEmail" type="email" placeholder="E-posta adresin" autocomplete="email"></div>
+<div class="field"><label for="studentPassword">ŞİFRE</label><input id="studentPassword" type="password" placeholder="En az 8 karakter" autocomplete="current-password"></div>
+<button class="submit" id="authButton" onclick="authenticate()">GİRİŞ YAP / HESAP OLUŞTUR →</button>
+<p class="demo-note">Hesap oluştururken ad, sınıf ve rol talebin profil kaydına eklenir. Yeni hesaplar yönetici onayına kadar beklemede kalır. E-posta doğrulaması istenebilir.</p>
+<p id="authMessage" aria-live="polite" style="font-size:12px;color:#a91520;line-height:1.6"></p>
 </div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://hxqmzdobeftepgndnrna.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_9zxTKxk6acJ7H0kq2QnahA_RmEdUwDk';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentProfile = null;
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
 document.querySelectorAll('.role').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected')}));
 document.querySelectorAll('.dash-tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.dash-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.dash-panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.dash).classList.add('active')}));
 function openLogin(){document.getElementById('loginOverlay').classList.add('show')}
 function closeLogin(){document.getElementById('loginOverlay').classList.remove('show')}
-function enterPortal(){let name=document.getElementById('studentName').value.trim(),cls=document.getElementById('studentClass').value,role=document.querySelector('.role.selected').dataset.role;if(!name||!cls){alert('Lütfen ad soyad ve sınıf bilgilerini doldur.');return}window.portalUser={name,cls,role};closeLogin();document.body.classList.add('dash-mode');document.getElementById('dashboard').classList.add('show');document.getElementById('welcome').textContent='Hoş geldin, '+name;document.getElementById('roleLine').textContent=role+' · '+cls;document.getElementById('roleCard').textContent=role;document.getElementById('profileText').textContent=name+' · '+cls+' · '+role;window.scrollTo(0,0)}
-function logout(){document.getElementById('dashboard').classList.remove('show');document.body.classList.remove('dash-mode');window.portalUser=null;showPublic()}
+async function authenticate(){
+ const email=document.getElementById('studentEmail').value.trim().toLowerCase();
+ const password=document.getElementById('studentPassword').value;
+ const name=document.getElementById('studentName').value.trim();
+ const cls=document.getElementById('studentClass').value;
+ const roleMap={'Sınıf Temsilcisi':'sinif_temsilcisi','Sınıf Başkanı':'sinif_baskani','Onur Kurulu Üyesi':'onur_kurulu_uyesi'};
+ const requestedRole=roleMap[document.querySelector('.role.selected').dataset.role];
+ const msg=document.getElementById('authMessage'); const btn=document.getElementById('authButton');
+ if(!email||!password){msg.textContent='E-posta ve şifre zorunludur.';return}
+ if(password.length<8){msg.textContent='Şifre en az 8 karakter olmalıdır.';return}
+ btn.disabled=true;btn.textContent='İŞLEM YAPILIYOR...';msg.textContent='';
+ try{
+  let result;
+  if(name||cls){
+   if(!name||!cls){msg.textContent='Yeni hesap için ad soyad ve sınıfı doldur.';return}
+   result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin, data:{full_name:name,class_name:cls,requested_role:requestedRole}}});
+   if(result.error) throw result.error;
+   if(!result.data.session){msg.textContent='Hesabın oluşturuldu. Giriş yapmadan önce e-posta adresine gelen doğrulama bağlantısına tıkla. Sonra ad ve sınıf alanlarını temizleyerek giriş yap.';return}
+  } else {
+   result=await supabaseClient.auth.signInWithPassword({email,password});
+   if(result.error) throw result.error;
+  }
+  await loadPortal(result.data.user);
+ }catch(e){msg.textContent=e.message||'İşlem başarısız oldu.'}
+ finally{btn.disabled=false;btn.textContent='GİRİŞ YAP / HESAP OLUŞTUR →'}
+}
+async function loadPortal(user){
+ const {data,error}=await supabaseClient.from('profiles').select('full_name,class_name,role,requested_role').eq('id',user.id).single();
+ if(error) throw error;
+ currentProfile=data; window.portalUser=user; closeLogin();
+ const roleNames={pending:'Onay bekliyor',admin:'Yönetici',sinif_temsilcisi:'Sınıf Temsilcisi',sinif_baskani:'Sınıf Başkanı',onur_kurulu_uyesi:'Onur Kurulu Üyesi'};
+ const role=roleNames[data.role]||'Onay bekliyor';
+ document.body.classList.add('dash-mode');document.getElementById('dashboard').classList.add('show');
+ document.getElementById('welcome').textContent='Hoş geldin, '+data.full_name;
+ document.getElementById('roleLine').textContent=role+' · '+(data.class_name||'');
+ document.getElementById('roleCard').textContent=role;
+ document.getElementById('profileText').textContent=data.full_name+' · '+(data.class_name||'')+' · '+role+' · '+user.email;
+ if(data.role==='pending') document.getElementById('roleLine').textContent+=' · Yönetici onayı bekleniyor';
+ await loadAnnouncements(); await loadTasks(); window.scrollTo(0,0);
+}
+async function loadAnnouncements(){
+ const box=document.querySelector('#announcements .simple-panel');
+ const {data,error}=await supabaseClient.from('announcements').select('title,content,created_at').eq('published',true).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<h3>Duyurular</h3><p>Duyurular şu anda yüklenemedi.</p>';return}
+ box.innerHTML='<h3>Meclis Duyuruları</h3>'+(data.length?data.map(x=>'<p><b>'+escapeHtml(x.title)+'</b><br>'+escapeHtml(x.content)+'</p>').join(''):'<p>Henüz yayınlanmış duyuru yok.</p>');
+}
+async function loadTasks(){
+ const box=document.querySelector('#tasks .simple-panel');
+ const {data,error}=await supabaseClient.from('tasks').select('title,description,status,due_date').eq('assigned_to',window.portalUser.id).order('created_at',{ascending:false});
+ if(error)return;
+ box.innerHTML='<h3>Görevlerim</h3>'+(data.length?data.map(x=>'<p><b>'+escapeHtml(x.title)+'</b> · '+escapeHtml(x.status)+(x.due_date?' · Son tarih: '+escapeHtml(x.due_date):'')+'<br>'+escapeHtml(x.description||'')+'</p>').join(''):'<p>Şu anda hesabına atanmış görev bulunmuyor.</p>');
+}
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function logout(){await supabaseClient.auth.signOut();currentProfile=null;document.getElementById('dashboard').classList.remove('show');document.body.classList.remove('dash-mode');window.portalUser=null;showPublic()}
 function showPublic(){document.getElementById('dashboard').classList.remove('show');document.body.classList.remove('dash-mode');window.scrollTo(0,0)}
-function sendSuggestion(){let t=document.getElementById('suggestionText').value.trim(),r=document.getElementById('suggestionResult');if(!t){r.textContent='Lütfen önce önerini yaz.';return}r.textContent='Demo önizleme: “'+t+'” — Bu metin sunucuya kaydedilmedi.'}
+async function sendSuggestion(){let t=document.getElementById('suggestionText').value.trim(),title=document.getElementById('suggestionTitle').value.trim(),r=document.getElementById('suggestionResult');if(!t||!title){r.textContent='Başlık ve öneri metni zorunludur.';return}if(!window.portalUser){r.textContent='Önce giriş yapmalısın.';return}const {error}=await supabaseClient.from('suggestions').insert({user_id:window.portalUser.id,title,content:t});r.textContent=error?'Gönderilemedi: '+error.message:'Önerin başarıyla meclise iletildi.';if(!error){document.getElementById('suggestionTitle').value='';document.getElementById('suggestionText').value=''}}
 document.getElementById('loginOverlay').addEventListener('click',e=>{if(e.target.id==='loginOverlay')closeLogin()});
+supabaseClient.auth.getSession().then(async ({data})=>{if(data.session)try{await loadPortal(data.session.user)}catch(e){console.error(e)}});
 </script>
 </body></html>
