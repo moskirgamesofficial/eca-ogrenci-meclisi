@@ -1,7 +1,14 @@
-E.C.A. Elginkan Anadolu Lisesi - Öğrenci Meclisi Portalı
+E.C.A. Elginkan Anadolu Lisesi - Okul Öğrenci Meclisi Portalı
 
-Açmak için index.html dosyasını tarayıcıda açın; assets klasörü aynı klasörde kalmalıdır.
+Site dosyaları:
+- index.html: Türkçe sayfalar ve portal arayüzü
+- styles.css: Lacivert, beyaz ve altın sarısı kurumsal tasarım
+- app.js: Supabase üyelik, giriş, şifre sıfırlama, öneriler ve yönetim işlemleri
+- supabase-portal-setup.sql: Yeni tablolar ve güvenlik/RLS politikaları
+- assets/: Okul ve öğrenci meclisi logoları
 
-Giriş ekranı üç rol sunar: Sınıf Temsilcisi, Onur Kurulu Üyesi, Sınıf Başkanı. Bu sürüm ön yüz demosudur; gerçek kullanıcı doğrulaması, kalıcı veri kaydı, yönetici paneli ve sunucu bağlantısı içermez. Gerçek öğrencilerin kişisel bilgilerini bu demoda kullanmayın.
+Netlify yayın klasörü eca_meclis_portal olarak ayarlanmıştır (kök dizindeki netlify.toml).
 
-Herkese açık kalıcı bağlantı için bu klasörün tamamı Netlify, GitHub Pages veya okulun web sunucusuna yüklenmelidir. Bu sohbetten doğrudan harici hosting hesabına yayın yapamam.
+Gerçek üyelik ve yönetim işlemlerini kullanmak için supabase-portal-setup.sql dosyasını Supabase SQL Editor'da bir kez çalıştırın. Ardından Supabase Authentication > URL Configuration bölümüne Netlify adresini ekleyin. İlk yönetici hesabı, SQL dosyasının sonundaki açıklamalı sorguyla atanır.
+
+Şifreler Supabase Auth tarafından korunur; site yöneticileri şifreleri görüntüleyemez. Yeni hesaplar ilk olarak yönetici onayına bekler.
