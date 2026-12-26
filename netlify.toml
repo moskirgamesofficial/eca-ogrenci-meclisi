@@ -1,0 +1,5 @@
+[build]
+  publish = "eca_meclis_portal"
+
+[build.environment]
+  NODE_VERSION = "20"
