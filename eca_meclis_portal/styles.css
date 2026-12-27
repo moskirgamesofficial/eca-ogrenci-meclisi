@@ -13,3 +13,5 @@
 
 
 .admin-summary{margin-bottom:24px}.admin-summary .section-head{align-items:center}.admin-summary .section-head p{color:var(--muted,#64748b);font-size:.9rem}.admin-summary .cards .card h3{font-size:2rem;margin:.6rem 0 0;color:var(--navy,#0b1b34)}
+
+.registration-class-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.registration-class-grid label{min-width:0}.profile-school-number{margin:14px 0;padding:12px;background:#f0f3f7;border-radius:8px}.profile-school-number p{margin:.35rem 0}.profile-school-number small{color:var(--muted,#64748b)}
