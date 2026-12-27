@@ -1,5 +1,7 @@
 /* E.C.A. Elginkan Anadolu Lisesi - Öğrenci Meclisi Portalı */
-const SITE_URL = "https://ecaogrencimeclisi.netlify.app/";
+// Yayınlandığı adres üzerinden doğrulama ve şifre yenileme bağlantıları oluşturulur.
+// Supabase Auth URL Configuration altında gerçek üretim adresini izinli kılın.
+const SITE_URL = new URL("/", window.location.origin).href;
 const SUPABASE_URL = "https://hxqmzdobeftepgndnrna.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9zxTKxk6acJ7H0kq2QnahA_RmEdUwDk";
 const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) || (() => {
