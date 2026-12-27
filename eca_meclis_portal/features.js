@@ -6,8 +6,8 @@ const labels={new:"Yeni",reviewing:"İnceleniyor",accepted:"Kabul edildi",reject
 const projects={planned:"Planlanıyor",ongoing:"Devam ediyor",completed:"Tamamlandı"};
 const textLabels={motto:"Ana sayfa sloganı",home_intro:"Ana sayfa başkan tanıtımı",about_title:"Meclisimiz başlığı",about_intro:"Meclisimiz tanıtımı",president_title:"Başkanın adı / başlığı",president_message:"Başkanın mesajı",contact_intro:"İletişim açıklaması",feedback_intro:"Görüş ve bildirim açıklaması"};
 const defaults=Object.fromEntries([...document.querySelectorAll("[data-site-text]")].map(e=>[e.dataset.siteText,e.textContent]));
-let texts={},contents=[],polls=[],suggestions=[],members=[],editContent=null,editPoll=null,calendarRows=[],month=new Date(),adminGroup="base";
-const adminOk=()=>profile?.role==="admin"&&!!sessionUser;
+let texts={},contents=[],polls=[],suggestions=[],members=[],editContent=null,editPoll=null,calendarRows=[],month=new Date(),adminGroup="overview";
+const adminOk=()=>isSiteAdmin()&&!!sessionUser;
 const dateStr=d=>d?new Date(d.length===10?d+"T12:00:00":d).toLocaleDateString("tr-TR"):"";
 const dateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const timeStr=t=>t?String(t).slice(0,5):"";
@@ -32,8 +32,13 @@ async function loadPolls(){const target=$("pollList"),caller=sessionUser?.id;tar
 }
 async function loadTexts(){const {data,error}=await db.from("site_texts").select("key,value");if(error)return;texts=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));document.querySelectorAll("[data-site-text]").forEach(e=>e.textContent=texts[e.dataset.siteText]??defaults[e.dataset.siteText]??"");if(adminOk())setTextEditor();}
 function page(slug){if(slug==="takvim")loadCalendar();else if(slug==="anketler")loadPolls();else {const kind=Object.keys(defs).find(k=>defs[k][0]===slug);if(kind)loadCollection(kind);} }
-function setGroup(g){if(!adminOk())return;adminGroup=g;document.querySelectorAll("[data-admin-group]").forEach(b=>b.classList.toggle("active",b.dataset.adminGroup===g));for(const name of ["base","content","polls","texts","audit"])$("adminGroup-"+name).hidden=name!==g;if(g==="content")loadAdminContent();if(g==="polls")loadAdminPolls();if(g==="texts")setTextEditor();if(g==="audit")loadAudit();}
+function setGroup(g){if(!adminOk())return;adminGroup=g;document.querySelectorAll("[data-admin-group]").forEach(b=>b.classList.toggle("active",b.dataset.adminGroup===g));for(const name of ["overview","base","content","polls","texts","audit"])$("adminGroup-"+name).hidden=name!==g;if(g==="content")loadAdminContent();if(g==="polls")loadAdminPolls();if(g==="texts")setTextEditor();if(g==="audit")loadAudit();}
 document.querySelectorAll("[data-admin-group]").forEach(b=>b.onclick=()=>setGroup(b.dataset.adminGroup));
+document.querySelectorAll("[data-center-group]").forEach(b=>b.onclick=()=>{
+ if(!adminOk())return;setGroup(b.dataset.centerGroup);
+ if(b.dataset.centerFilter){$("suggestionFilter").value=b.dataset.centerFilter;renderSuggestions();}
+ if(b.dataset.centerTarget)$(b.dataset.centerTarget)?.scrollIntoView({behavior:"smooth",block:"start"});
+});
 const contentForm=$("contentEditor");
 $("contentFilter").innerHTML='<option value="all">Tüm sayfalar</option>'+Object.entries(defs).map(([k,v])=>'<option value="'+k+'">'+esc(v[1])+'</option>').join("");
 function contentFields(){const k=$("contentKind").value;for(const [id,visible] of [["contentSubtitle",["representatives","honor","projects","calendar","decisions","agendas","documents","gallery"].includes(k)],["contentDate",["calendar","decisions","agendas","projects","gallery","documents"].includes(k)],["contentTime",["calendar","agendas"].includes(k)],["contentState",k==="projects"],["contentLink",["documents","projects","decisions","agendas","calendar"].includes(k)],["contentImage",["gallery","projects","representatives","honor"].includes(k)]]){$(id).closest("label").hidden=!visible;$(id).disabled=!visible;} $("contentDate").required=k==="calendar";$("contentLink").required=k==="documents";$("contentImage").required=k==="gallery";}
@@ -60,7 +65,7 @@ $("auditRefresh").onclick=loadAudit;
 function renderSuggestions(){if(!adminOk())return;const f=$("suggestionFilter").value;if(suggestions===null){$("adminSuggestions").innerHTML=empty("Bildirimler yüklenemedi.");return;}const rows=(suggestions||[]).filter(s=>f==="all"||(f==="urgent"?s.category==="Acil Bildirme":s.status===f)).sort((a,b)=>Number(b.category==="Acil Bildirme"&&["new","reviewing"].includes(b.status))-Number(a.category==="Acil Bildirme"&&["new","reviewing"].includes(a.status)));$("adminSuggestions").innerHTML=rows.length?rows.map(s=>'<article class="management-item '+(s.category==="Acil Bildirme"?"urgent-row":"")+'"><div class="tracking-top"><b>#'+s.id+' · '+esc(s.title)+'</b><span class="status-pill">'+esc(s.category||"")+'</span></div><p class="long-text">'+esc(s.content)+'</p><small>'+esc(new Date(s.created_at).toLocaleString("tr-TR"))+'</small><form class="suggestion-answer" data-answer="'+s.id+'"><label>Durum<select name="status">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(k===s.status?"selected":"")+'>'+v+'</option>').join("")+'</select></label><label>Öğrenciye özel yanıt<textarea name="reply" rows="3" maxlength="3000">'+esc(s.admin_reply||"")+'</textarea></label><button class="btn navy">Yanıt ve durumu kaydet</button></form></article>').join(""):empty("Bu filtrede bildirim bulunmuyor.");$("adminSuggestions").querySelectorAll("[data-answer]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();if(!adminOk())return;const d=new FormData(form),btn=form.querySelector("button");btn.disabled=true;const {error}=await db.from("suggestions").update({status:d.get("status"),admin_reply:String(d.get("reply")).trim()}).eq("id",Number(form.dataset.answer));toast(error?"Yanıt kaydedilemedi.":"Yanıt ve durum kaydedildi.");btn.disabled=false;if(!error)loadAdmin();});}
 $("suggestionFilter").onchange=renderSuggestions;
 function admin(users){if(!adminOk())return;members=users;setGroup(adminGroup);}
-function clearAdmin(){members=[];contents=[];polls=[];suggestions=[];adminGroup="base";for(const id of ["adminContentList","adminPollList","adminAuditList"]){$(id).textContent="";}resetContent();resetPoll();$("siteTextValue").value="";}
+function clearAdmin(){members=[];contents=[];polls=[];suggestions=[];adminGroup="overview";for(const id of ["adminContentList","adminPollList","adminAuditList"]){$(id).textContent="";}resetContent();resetPoll();$("siteTextValue").value="";}
 window.councilFeatures={page,admin,clearAdmin,suggestions:s=>{suggestions=s;renderSuggestions();}};
 contentFields();loadTexts();const active=document.querySelector(".page.active");if(active)page(active.id.slice(5));
 })();
