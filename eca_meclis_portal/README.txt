@@ -1,14 +1,20 @@
-E.C.A. Elginkan Anadolu Lisesi - Okul Öğrenci Meclisi Portalı
+E.C.A. Elginkan Anadolu Lisesi Okul Öğrenci Meclisi Başkanlığı
 
-Site dosyaları:
-- index.html: Türkçe sayfalar ve portal arayüzü
-- styles.css: Lacivert, beyaz ve altın sarısı kurumsal tasarım
-- app.js: Supabase üyelik, giriş, şifre sıfırlama, öneriler ve yönetim işlemleri
-- supabase-portal-setup.sql: Yeni tablolar ve güvenlik/RLS politikaları
-- assets/: Okul ve öğrenci meclisi logoları
+Netlify: https://eca-ogrenci-meclisi.netlify.app/
+Yayın dizini: eca_meclis_portal
 
-Netlify yayın klasörü eca_meclis_portal olarak ayarlanmıştır (kök dizindeki netlify.toml).
-
-Gerçek üyelik ve yönetim işlemlerini kullanmak için supabase-portal-setup.sql dosyasını Supabase SQL Editor'da bir kez çalıştırın. Ardından Supabase Authentication > URL Configuration bölümüne Netlify adresini ekleyin. İlk yönetici hesabı, SQL dosyasının sonundaki açıklamalı sorguyla atanır.
-
-Şifreler Supabase Auth tarafından korunur; site yöneticileri şifreleri görüntüleyemez. Yeni hesaplar ilk olarak yönetici onayına bekler.
+Tek kurulum dosyası: supabase-portal-setup.sql
+1. Supabase projenizde SQL Editor > New query açın.
+2. Dosyanın TAMAMINI kopyalayıp Run ile çalıştırın. Eski kurulum kodunu kullanmayın.
+3. Authentication > URL Configuration:
+   Site URL: https://eca-ogrenci-meclisi.netlify.app
+   Redirect URLs: https://eca-ogrenci-meclisi.netlify.app/**
+4. Sitede kendi hesabınıza kayıt olun ve e-postanızı doğrulayın.
+5. SQL Editor'da ayrı sorgu açın:
+   update public.profiles p set role='admin'
+   from auth.users u where p.id=u.id and lower(u.email)=lower('KENDI_EPOSTAN')
+   returning p.full_name,p.role;
+   E-posta alanını kendi giriş e-postanızla değiştirin.
+6. Sitede çıkış yapıp tekrar giriş yapın; Yönetim Paneli sekmesi görünür.
+Komisyon başvuruları kapalıdır. Öneri sistemi açıktır.
+Yönetim ve komisyon üyelerini kamuya yayımlamadan önce izin alın.
