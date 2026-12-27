@@ -1,14 +1,14 @@
 E.C.A. Elginkan Anadolu Lisesi Okul Öğrenci Meclisi Başkanlığı
 
-Netlify: https://eca-ogrenci-meclisi.netlify.app/
+Netlify: https://ecaogrencimeclisi.netlify.app/
 Yayın dizini: eca_meclis_portal
 
 Tek kurulum dosyası: supabase-portal-setup.sql
 1. Supabase projenizde SQL Editor > New query açın.
 2. Dosyanın TAMAMINI kopyalayıp Run ile çalıştırın. Eski kurulum kodunu kullanmayın.
 3. Authentication > URL Configuration:
-   Site URL: https://eca-ogrenci-meclisi.netlify.app
-   Redirect URLs: https://eca-ogrenci-meclisi.netlify.app/**
+   Site URL: https://ecaogrencimeclisi.netlify.app
+   Redirect URLs: https://ecaogrencimeclisi.netlify.app/**
 4. Sitede kendi hesabınıza kayıt olun ve e-postanızı doğrulayın.
 5. SQL Editor'da ayrı sorgu açın:
    update public.profiles p set role='admin'

@@ -11,8 +11,8 @@ Kurumsal okul meclisi sitesi. Netlify üzerinde statik olarak yayımlanır; üye
 ## Supabase kurulumu
 1. Supabase projesinde SQL Editor'ü açın.
 2. `eca_meclis_portal/supabase-portal-setup.sql` dosyasının tamamını çalıştırın.
-3. Authentication > URL Configuration bölümünde Site URL olarak `https://eca-ogrenci-meclisi.netlify.app` adresini belirleyin.
-4. Redirect URLs listesine `https://eca-ogrenci-meclisi.netlify.app/**` adresini ekleyin.
+3. Authentication > URL Configuration bölümünde Site URL olarak `https://ecaogrencimeclisi.netlify.app` adresini belirleyin.
+4. Redirect URLs listesine `https://ecaogrencimeclisi.netlify.app/**` adresini ekleyin.
 5. İlk yönetici hesabı için SQL dosyasının sonundaki açıklamalı UPDATE sorgusunu kendi kayıt e-posta adresinizle düzenleyip ayrı olarak çalıştırın.
 
 ## Güvenlik notları

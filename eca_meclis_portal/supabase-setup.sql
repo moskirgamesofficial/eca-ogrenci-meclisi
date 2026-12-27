@@ -1,4 +1,6 @@
 -- E.C.A. Elginkan Anadolu Lisesi Öğrenci Meclisi
+-- Site URL: https://ecaogrencimeclisi.netlify.app
+-- Redirect URLs: https://ecaogrencimeclisi.netlify.app/**
 -- TAM KURULUM: Supabase SQL Editor > New query > Run.
 -- Mevcut hesap ve içerikleri silmez. İşlem hata verirse tamamı geri alınır.
 begin;
